@@ -1,0 +1,85 @@
+{
+  "name": "plugin-forge",
+  "displayName": "Plugin Forge",
+  "version": "0.1.0",
+  "headline": "Plugin Forge for agent harnesses",
+  "summary": "End-to-end plugin development and deployment toolkit for ryanhelms/marketplace: scaffold multi-harness plug...",
+  "marketplace": "ryanhelms/marketplace",
+  "marketplaceAlias": "ryanhelms",
+  "repository": "https://github.com/ryanhelms/plugin-forge",
+  "license": "MIT",
+  "customDomain": "plugin-forge.helms.ai",
+  "harnesses": [
+    {
+      "id": "claude",
+      "label": "Claude Code",
+      "command": "/plugin install plugin-forge --marketplace ryanhelms/marketplace",
+      "note": "Restart Claude Code after install."
+    },
+    {
+      "id": "codex",
+      "label": "OpenAI Codex",
+      "command": "codex plugin marketplace add https://github.com/ryanhelms/marketplace",
+      "note": "Enable plugin-forge@ryanhelms in /plugins."
+    },
+    {
+      "id": "antigravity",
+      "label": "Google Antigravity",
+      "command": "cp -R plugins/plugin-forge ~/.gemini/config/plugins/plugin-forge",
+      "note": "Ships native Antigravity plugin and MCP manifests."
+    }
+  ],
+  "capabilities": [
+    {
+      "kind": "skill",
+      "name": "forge-audit",
+      "summary": "Audit a marketplace plugin repository for cross-harness manifest parity, vendor.json hygiene, rulebook project"
+    },
+    {
+      "kind": "skill",
+      "name": "forge-new",
+      "summary": "Scaffold a new multi-harness marketplace plugin repository (Claude Code, Codex, Antigravity) with vendor.json,"
+    },
+    {
+      "kind": "skill",
+      "name": "forge-release",
+      "summary": "Bump a plugin and its companion Cloudflare website version in lockstep, run pre-release validation and audit c"
+    },
+    {
+      "kind": "skill",
+      "name": "forge-rules",
+      "summary": "Synchronize shared development, git branching, Helms UI, and Cloudflare deploy rules from ryanhelms/plugin-rul"
+    },
+    {
+      "kind": "skill",
+      "name": "forge-site",
+      "summary": "Add, customize, preview, or configure a versioned React+Vite Cloudflare Workers Static Assets website (site/) "
+    },
+    {
+      "kind": "mcp",
+      "name": "plugin-forge",
+      "summary": "Stdio MCP server exposing plugin-forge tools and automation."
+    }
+  ],
+  "quickstart": [
+    {
+      "title": "Install website packages from GitHub Packages",
+      "command": "NODE_AUTH_TOKEN=$(gh auth token) npm --prefix site install"
+    },
+    {
+      "title": "Preview the plugin site locally",
+      "command": "npm --prefix site run dev"
+    },
+    {
+      "title": "Verify types, tests, rules, and versioned build",
+      "command": "npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run build"
+    }
+  ],
+  "releases": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-10",
+      "summary": "Initial versioned release of Plugin Forge (plugin-forge) with Cloudflare static website."
+    }
+  ]
+}

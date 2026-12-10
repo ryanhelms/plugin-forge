@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "hub": "plugin-rulebook-hub",
+  "remote": "https://github.com/ryanhelms/plugin-rulebook-hub.git",
+  "commit": "61b087b061684cdf57c572b28bd2afcc3c68cd20",
+  "pulledAt": "2026-12-10T18:39:04.621Z",
+  "files": {
+    "hub/plugin-rulebook-hub/global/core.md": {
+      "source": "rules/global/core.md",
+      "sha256": "656bbaac8de60e7bdb1d2068a36e4cc29632780f55a7e7a22a15b0d6585549e9"
+    },
+    "hub/plugin-rulebook-hub/global/security-no-secrets.md": {
+      "source": "rules/global/security-no-secrets.md",
+      "sha256": "498aeaa4715339619a83df583925bdd9623999a4b4a21e193f702cc827c78eca"
+    },
+    "hub/plugin-rulebook-hub/stacks/helms-console-ui.md": {
+      "source": "rules/stacks/helms-console-ui.md",
+      "sha256": "c0684420bcd90c09f67e997aa30ff74d4fe47e6d9b72f1e89a74b5b1832dfb10"
+    },
+    "hub/plugin-rulebook-hub/stacks/plugin-authoring.md": {
+      "source": "rules/stacks/plugin-authoring.md",
+      "sha256": "2b86d9181680365352b8a188771385461aed77656254d955ebb892d10598b494"
+    },
+    "hub/plugin-rulebook-hub/stacks/react-vite-plugin-site.md": {
+      "source": "rules/stacks/react-vite-plugin-site.md",
+      "sha256": "dd9e22e483d266b05e0fef3179b409e95d81406387278bf2f4a2c8b07201303c"
+    },
+    "hub/plugin-rulebook-hub/workflows/cloudflare-static-deploy.md": {
+      "source": "rules/workflows/cloudflare-static-deploy.md",
+      "sha256": "f4767ca9ff690b3dd19e736ca369d07b0805952703a42b59040d6b004d356148"
+    },
+    "hub/plugin-rulebook-hub/workflows/git-branching.md": {
+      "source": "rules/workflows/git-branching.md",
+      "sha256": "3c7fc994bc8e0f63c08231a9ff4beb294cd8dd7e453380a5bca3c58692076e74"
+    },
+    "hub/plugin-rulebook-hub/workflows/marketplace-vendoring.md": {
+      "source": "rules/workflows/marketplace-vendoring.md",
+      "sha256": "b2e7fe04a71f693c75ab9d1b2a1d7de825226a890e4d1cd432cfc6e51115e5a5"
+    },
+    "hub/plugin-rulebook-hub/workflows/release-and-versioning.md": {
+      "source": "rules/workflows/release-and-versioning.md",
+      "sha256": "694fabb0a98cbc218e0dcc913a6d8fce6d5b60cd705d14dac63e5dfce85a952f"
+    },
+    "hub/plugin-rulebook-hub/workflows/rulebook-sync-ci.md": {
+      "source": "rules/workflows/rulebook-sync-ci.md",
+      "sha256": "ac07c43a78371d7b3da78d371425125438d059b61a2a9afb642add3fbd6d8823"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Manifest versions agree
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const files = [
+              ".claude-plugin/plugin.json",
+              ".codex-plugin/plugin.json",
+              ".antigravity-plugin/plugin.json",
+              "package.json",
+              "site/package.json",
+              "site/plugin.site.json",
+            ].filter((f) => fs.existsSync(f));
+            const versions = new Map(files.map((f) => [f, JSON.parse(fs.readFileSync(f, "utf8")).version]));
+            const unique = new Set(versions.values());
+            if (unique.size !== 1 || unique.has(undefined)) {
+              console.error("Manifest versions disagree:", Object.fromEntries(versions));
+              process.exit(1);
+            }
+          '
+      - name: Check rulebook projections
+        run: node .rules/sync.mjs --check
+      - run: npm test
+      - run: npm install -g @anthropic-ai/claude-code@2.1.339
+      - name: Strict-validate vendor.json output
+        run: node scripts/plugin-forge.mjs audit --repo . --validate
+
+  site-check:
+    uses: ryanhelms/marketplace/.github/workflows/deploy-site.yml@main
+    with:
+      site-path: site
+      plugin-path: .
+      dry-run: true
+      check-rulebook: true
+    secrets:
+      packages-token: ${{ secrets.PACKAGES_READ_TOKEN }}

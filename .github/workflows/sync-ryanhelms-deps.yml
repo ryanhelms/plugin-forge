@@ -1,0 +1,31 @@
+# Automatically updates @ryanhelms/* org packages (@ryanhelms/tokens, @ryanhelms/ui, etc.)
+# when ryanhelms/marketplace-source publishes a new version or on daily schedule.
+name: sync-ryanhelms-deps
+
+on:
+  repository_dispatch:
+    types: [ryanhelms-package-published]
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  packages: read
+
+concurrency:
+  group: sync-ryanhelms-deps
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    uses: ryanhelms/marketplace/.github/workflows/sync-ryanhelms-deps.yml@main
+    with:
+      dirs: ".,site,templates/site"
+      scope: "@ryanhelms"
+      commit-mode: pr
+      base-branch: main
+    secrets:
+      packages-token: ${{ secrets.PACKAGES_READ_TOKEN }}
+      write-token: ${{ secrets.GITHUB_TOKEN }}

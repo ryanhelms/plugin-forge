@@ -1,0 +1,19 @@
+{
+  "$comment": "Read by ryanhelms/marketplace's vendor workflow: test here, then copy runtime paths to plugins/plugin-forge/. test/ and site/ are not vendored into the marketplace.",
+  "enabled": true,
+  "test": "npm test",
+  "output": [
+    ".claude-plugin",
+    ".codex-plugin",
+    ".antigravity-plugin",
+    ".mcp.json",
+    "mcp_config.json",
+    "lib",
+    "scripts",
+    "skills",
+    "templates",
+    "package.json",
+    "README.md",
+    "LICENSE"
+  ]
+}

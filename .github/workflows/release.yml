@@ -1,0 +1,26 @@
+# On push to main: vendor into ryanhelms/marketplace when version changes,
+# and deploy the versioned Cloudflare Workers Static Assets site when site/ exists.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  release:
+    uses: ryanhelms/marketplace/.github/workflows/release-plugin.yml@main
+    with:
+      plugin-path: .
+      site-path: site
+      site-enabled: true
+      custom-domain: plugin-forge.helms.ai
+    secrets:
+      app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
+      cloudflare-api-token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      cloudflare-account-id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      packages-token: ${{ secrets.PACKAGES_READ_TOKEN }}
