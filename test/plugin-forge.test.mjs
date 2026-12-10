@@ -45,9 +45,21 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
     assert.ok(fs.existsSync(path.join(dir, '.github', 'workflows', 'sync-ryanhelms-deps.yml')));
     assert.ok(fs.existsSync(path.join(dir, '.github', 'workflows', 'vendor.yml')));
     assert.ok(fs.existsSync(path.join(dir, '.rules', 'config.json')));
+    assert.ok(fs.existsSync(path.join(dir, '.githooks', 'pre-commit')));
+    assert.ok((fs.statSync(path.join(dir, '.githooks', 'pre-commit')).mode & 0o111) !== 0);
+    assert.ok(!fs.existsSync(path.join(dir, 'site', '.githooks')));
+    assert.ok(fs.existsSync(path.join(dir, 'site', 'scripts', 'check-rules.mjs')));
+    assert.ok(fs.existsSync(path.join(dir, 'site', 'scripts', 'check-docs-precommit.mjs')));
+    assert.ok(fs.existsSync(path.join(dir, 'site', 'scripts', 'install-hooks.mjs')));
+    assert.ok(fs.existsSync(path.join(dir, 'site', 'src', 'precommit.spec.ts')));
     assert.ok(fs.existsSync(path.join(dir, 'docs', 'index.md')));
     assert.ok(fs.existsSync(path.join(dir, 'docs', 'log.md')));
     assert.ok(fs.existsSync(path.join(dir, 'docs', 'getting-started', 'overview.md')));
+
+    const rulesCfg = JSON.parse(fs.readFileSync(path.join(dir, '.rules', 'config.json'), 'utf8'));
+    assert.equal(rulesCfg.hub?.name, 'plugin-site-rulebook-hub');
+    const deployCfg = JSON.parse(fs.readFileSync(path.join(dir, 'site', 'deploy.config.json'), 'utf8'));
+    assert.equal(deployCfg.rulebook?.hub, 'plugin-site-rulebook-hub');
 
     const deployWf = fs.readFileSync(path.join(dir, '.github', 'workflows', 'deploy-site.yml'), 'utf8');
     assert.ok(!deployWf.includes('ryanhelms/marketplace/.github/workflows/deploy-site.yml'));
@@ -166,6 +178,9 @@ test('addSite discovers existing skills and MCP server into plugin.site.json and
     const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
     assert.ok(pkg.scripts['setup:github']);
     assert.ok(pkg.scripts['validate:deploy']);
+    assert.ok(pkg.scripts['hooks:install']);
+    assert.ok(pkg.scripts['check:precommit']);
+    assert.ok(fs.existsSync(path.join(dir, '.githooks', 'pre-commit')));
 
     const ghPlan = setupRepoGithub({ repoDir: dir, dryRun: true, env: {} });
     assert.equal(ghPlan.ok, true);

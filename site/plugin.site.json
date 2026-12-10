@@ -2,8 +2,8 @@
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
   "version": "0.4.0",
-  "headline": "Plugin Forge for agent harnesses",
-  "summary": "End-to-end plugin development and deployment toolkit for ryanhelms/marketplace: scaffold multi-harness plug...",
+  "headline": "Ship multi-harness plugins, OKF docs, and Cloudflare sites",
+  "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, encrypted vault secrets, and synced plugin-site-rulebook-hub rules.",
   "marketplace": "ryanhelms/marketplace",
   "marketplaceAlias": "ryanhelms",
   "repository": "https://github.com/ryanhelms/plugin-forge",
@@ -32,54 +32,54 @@
   "capabilities": [
     {
       "kind": "skill",
-      "name": "forge-audit",
-      "summary": "Audit a marketplace plugin repository for cross-harness manifest parity, vendor.json hygiene, rulebook project"
-    },
-    {
-      "kind": "skill",
       "name": "forge-new",
-      "summary": "Scaffold a new multi-harness marketplace plugin repository (Claude Code, Codex, Antigravity) with self-contain"
-    },
-    {
-      "kind": "skill",
-      "name": "forge-release",
-      "summary": "Autonomously configure or validate local deployment settings, bump plugin and website versions in lockstep, ru"
-    },
-    {
-      "kind": "skill",
-      "name": "forge-rules",
-      "summary": "Synchronize shared development, git branching, Helms UI, and local Cloudflare deploy rules from ryanhelms/plug"
+      "summary": "Scaffold a multi-harness plugin with canonical OKF 0.2 docs, React+Vite Cloudflare site, tracked .githooks/pre-commit hook, and plugin-site-rulebook-hub rules."
     },
     {
       "kind": "skill",
       "name": "forge-site",
-      "summary": "Add, auto-configure, validate, or preview a self-contained, versioned React+Vite Cloudflare Workers Static Ass"
+      "summary": "Attach, auto-configure, provision encrypted vault secrets for, validate, or preview a versioned Cloudflare static website on @ryanhelms/ui and @ryanhelms/docs."
+    },
+    {
+      "kind": "skill",
+      "name": "forge-audit",
+      "summary": "Audit 6-manifest SemVer parity, vendor.json hygiene, OKF 0.2 docs, pre-commit hooks, plugin-site-rulebook-hub sync, GitHub secrets, and strict Claude validation."
+    },
+    {
+      "kind": "skill",
+      "name": "forge-rules",
+      "summary": "Sync canonical .rules/ projections with ryanhelms/plugin-site-rulebook-hub and update @ryanhelms/* GitHub Packages dependencies."
+    },
+    {
+      "kind": "skill",
+      "name": "forge-release",
+      "summary": "Run the autonomous pre-deploy gate, bump all plugin and site manifests in lockstep, verify builds, and deploy to ryanhelms/marketplace and Cloudflare."
     },
     {
       "kind": "mcp",
       "name": "plugin-forge",
-      "summary": "Stdio MCP server exposing plugin-forge tools and automation."
+      "summary": "Zero-dependency JSON-RPC 2.0 stdio MCP server exposing 12 forge_* tools for scaffolding, OKF docs, vault secrets, rulebook sync, auditing, and release automation."
     }
   ],
   "quickstart": [
     {
-      "title": "Install website packages from GitHub Packages",
-      "command": "NODE_AUTH_TOKEN=$(gh auth token) npm --prefix site install"
+      "title": "Scaffold a new multi-harness plugin with site, OKF docs, and pre-commit hook",
+      "command": "node scripts/plugin-forge.mjs init ~/GitHub/ryanhelms/my-plugin --name my-plugin --custom-domain my-plugin.helms.ai"
     },
     {
-      "title": "Preview the plugin site locally",
-      "command": "npm --prefix site run dev"
+      "title": "Attach a Cloudflare site, OKF 0.2 docs, rulebook hub, and hook to an existing plugin",
+      "command": "node scripts/plugin-forge.mjs add-site --repo . --custom-domain my-plugin.helms.ai && npm run hooks:install"
     },
     {
-      "title": "Verify types, tests, rules, and versioned build",
-      "command": "npm --prefix site run typecheck && npm --prefix site test && npm --prefix site run build"
+      "title": "Provision vault secrets, validate docs & deploy config, and audit before release",
+      "command": "node scripts/plugin-forge.mjs setup-github --repo . && node scripts/plugin-forge.mjs validate-deploy --repo . --check-secrets && node scripts/plugin-forge.mjs audit --repo . --validate"
     }
   ],
   "releases": [
     {
       "version": "0.4.0",
       "date": "2026-12-10",
-      "summary": "Add canonical OKF 0.2 docs tooling (forge_init_docs, forge_check_docs), @ryanhelms/ui@0.16.0 shared atomic template, and @ryanhelms/docs Web 3.0 knowledge browser."
+      "summary": "Add canonical OKF 0.2 docs tooling (forge_init_docs, forge_check_docs), @ryanhelms/ui@0.16.0 shared atomic template, @ryanhelms/docs@0.2.1 knowledge browser with interactive force graph, plugin-site-rulebook-hub alignment, and tracked .githooks/pre-commit docs-sync hooks."
     },
     {
       "version": "0.3.1",

@@ -12,13 +12,15 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check:rules": "node .rules/sync.mjs --check",
+    "check:rules": "node scripts/check-rules.mjs",
+    "check:precommit": "node scripts/check-docs-precommit.mjs",
+    "hooks:install": "node scripts/install-hooks.mjs",
     "validate:deploy": "node scripts/validate-deploy-config.mjs",
-    "configure:deploy": "node scripts/configure-deploy.mjs",
-    "sync:deps": "node scripts/sync-ryanhelms-deps.mjs",
-    "deploy": "npm run validate:deploy && npm run build && wrangler deploy",
     "validate:deploy:secrets": "node scripts/validate-deploy-config.mjs --check-secrets",
-    "setup:github": "node scripts/setup-github-deploy.mjs"
+    "configure:deploy": "node scripts/configure-deploy.mjs",
+    "setup:github": "node scripts/setup-github-deploy.mjs",
+    "sync:deps": "node scripts/sync-ryanhelms-deps.mjs",
+    "deploy": "npm run validate:deploy && npm run build && wrangler deploy"
   },
   "dependencies": {
     "@ryanhelms/tokens": "^0.14.0",

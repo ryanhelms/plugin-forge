@@ -1,0 +1,54 @@
+---
+type: Architecture
+title: Skills & Architecture Reference
+description: Overview of the five shipped Plugin Forge skills, zero-dependency lib/ modules, bundled templates/site/ architecture, lockstep manifest list, and vendor.json boundary.
+status: stable
+tags: [architecture, skills, modules, versioning, vendoring]
+generated:
+  by: plugin-forge/0.4.0
+  at: "2026-12-10T22:35:00Z"
+stale_after: "2027-06-10T00:00:00Z"
+---
+
+# Skills & Architecture Reference
+
+Plugin Forge runs with zero external npm runtime dependencies in its plugin root (`node >=22` standard library only), while bundling the self-contained React + Vite website template under `templates/site/`.
+
+## Shipped Agent Skills (`skills/`)
+
+All five skills are shipped in `vendor.json` and mounted read-only into this documentation site via `site/deploy.config.json`:
+
+| Skill | Primary MCP Tools | Responsibility |
+| :--- | :--- | :--- |
+| `forge-new` | `forge_init_plugin`, `forge_validate_deploy`, `forge_audit`, `forge_setup_github` | Scaffold and fully configure a new multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, and `plugin-site-rulebook-hub` |
+| `forge-site` | `forge_add_site`, `forge_configure_deploy`, `forge_setup_github`, `forge_validate_deploy` | Attach, auto-configure, provision vault secrets for, validate, or preview a Cloudflare static plugin website |
+| `forge-audit` | `forge_audit`, `forge_validate_deploy`, `forge_check_docs`, `forge_setup_github` | Audit manifest parity, `vendor.json` hygiene, `plugin-site-rulebook-hub` alignment, pre-commit hook wiring, OKF 0.2 docs, and strict Claude validation |
+| `forge-rules` | `forge_sync_rules`, `forge_sync_deps`, `forge_validate_deploy` | Keep canonical `.rules/` synced with `ryanhelms/plugin-site-rulebook-hub` and update `@ryanhelms/*` dependencies |
+| `forge-release` | `forge_validate_deploy`, `forge_configure_deploy`, `forge_setup_github`, `forge_bump_version`, `forge_audit`, `forge_deploy_plan` | Execute the autonomous pre-deploy gate, lockstep version bump, build verification, and push to `main` through `.githooks/pre-commit` |
+
+## Runtime Module Map (`lib/` & `scripts/`)
+
+- **`scripts/plugin-forge.mjs`:** Unified CLI argument parser and `mcp` subcommand entrypoint.
+- **`lib/mcp.mjs`:** Zero-dependency JSON-RPC 2.0 stdio server implementing `initialize`, `ping`, `tools/list`, and `tools/call` across all 12 tools.
+- **`lib/scaffold.mjs`:** `initPlugin`, `addSite`, `wireRulebook`, and `locateRulebookCli`. Defaults to `DEFAULT_RULEBOOK_HUB = "plugin-site-rulebook-hub"`, copies `templates/site/` into `site/`, installs executable `.githooks/pre-commit` at the repo root (and activates `core.hooksPath` inside Git repos), and wires root `.gitignore`, `package.json` scripts, and workflows.
+- **`lib/deploy.mjs`:** Wraps `templates/site/scripts/{configure-deploy,validate-deploy-config,setup-github-deploy}.mjs` so standalone site repos and plugin repos with `site/` share one exact validation and vault-provisioning contract.
+- **`lib/docs.mjs`:** `initDocs` (scaffolds OKF 0.2 `docs/`) and `checkDocs` (delegates to `@ryanhelms/docs/check` when installed, with a deterministic stdlib fallback).
+- **`lib/version.mjs`:** Lockstep SemVer reader/bumper across `MANIFEST_PATHS`:
+  1. `.claude-plugin/plugin.json`
+  2. `.codex-plugin/plugin.json`
+  3. `.antigravity-plugin/plugin.json`
+  4. `package.json`
+  5. `site/package.json`
+  6. `site/plugin.site.json`
+- **`lib/audit.mjs`:** `auditPlugin` and `deployPlan` combining version parity, `vendor.json` checks, README install checks, rulebook sync, deploy validation, and optional staged `claude plugin validate --strict`.
+- **`lib/sync.mjs`:** `syncRules` (via local `rulebook` CLI or embedded `.rules/sync.mjs`) and `syncDeps` (queries GitHub Packages for `@ryanhelms/*` updates).
+
+## Bundled Template & `vendor.json` Boundary
+
+`vendor.json` defines the exact runtime subset vendored into `ryanhelms/marketplace` (`plugins/plugin-forge/`): `.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`, `.mcp.json`, `mcp_config.json`, `lib`, `scripts`, `skills`, `templates`, `package.json`, `README.md`, and `LICENSE`. Development-only directories (`test/`, `site/`, `docs/`, `.rules/`, `.githooks/`) stay in the source repo and are excluded from the marketplace copy.
+
+## Related Documentation
+
+- Return to [Plugin Forge Overview](../getting-started/overview.md).
+- Inspect all 12 commands and flags in [CLI & MCP Reference](cli-and-mcp.md).
+- Review operational workflows: [OKF 0.2 Documentation](../workflows/okf-docs.md), [Rulebook Hub & Pre-Commit Docs Sync](../workflows/rulebook-and-precommit.md), and [Autonomous Cloudflare Deploy](../workflows/autonomous-deploy.md).
