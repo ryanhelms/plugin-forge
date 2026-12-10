@@ -42,17 +42,9 @@ jobs:
           '
       - name: Check rulebook projections
         run: node .rules/sync.mjs --check
+      - name: Validate local deployment configuration
+        run: node site/scripts/validate-deploy-config.mjs --site-dir site
       - run: npm test
       - run: npm install -g @anthropic-ai/claude-code@2.1.339
       - name: Strict-validate vendor.json output
         run: node scripts/plugin-forge.mjs audit --repo . --validate
-
-  site-check:
-    uses: ryanhelms/marketplace/.github/workflows/deploy-site.yml@main
-    with:
-      site-path: site
-      plugin-path: .
-      dry-run: true
-      check-rulebook: true
-    secrets:
-      packages-token: ${{ secrets.PACKAGES_READ_TOKEN }}

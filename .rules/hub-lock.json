@@ -2,8 +2,8 @@
   "version": 1,
   "hub": "plugin-rulebook-hub",
   "remote": "https://github.com/ryanhelms/plugin-rulebook-hub.git",
-  "commit": "61b087b061684cdf57c572b28bd2afcc3c68cd20",
-  "pulledAt": "2026-12-10T18:39:04.621Z",
+  "commit": "15425e90fc64a8eae7db0a5d089645315358e67c",
+  "pulledAt": "2026-12-10T18:47:35.175Z",
   "files": {
     "hub/plugin-rulebook-hub/global/core.md": {
       "source": "rules/global/core.md",
@@ -23,11 +23,11 @@
     },
     "hub/plugin-rulebook-hub/stacks/react-vite-plugin-site.md": {
       "source": "rules/stacks/react-vite-plugin-site.md",
-      "sha256": "dd9e22e483d266b05e0fef3179b409e95d81406387278bf2f4a2c8b07201303c"
+      "sha256": "f1badc1c589bfc181a04c61d8f73bea1c7ed1f2e7f1fdde300e2b4c6ae55c0fc"
     },
     "hub/plugin-rulebook-hub/workflows/cloudflare-static-deploy.md": {
       "source": "rules/workflows/cloudflare-static-deploy.md",
-      "sha256": "f4767ca9ff690b3dd19e736ca369d07b0805952703a42b59040d6b004d356148"
+      "sha256": "00818d597c3161ea3e2e490024b0f67d3c009109fd7d5b04177751da740d6ecc"
     },
     "hub/plugin-rulebook-hub/workflows/git-branching.md": {
       "source": "rules/workflows/git-branching.md",

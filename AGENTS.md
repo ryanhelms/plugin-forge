@@ -38,7 +38,7 @@ For harnesses without native path or topic rule loading (such as Codex), read th
 | :--- | :--- | :--- |
 | `.rules/hub/plugin-rulebook-hub/stacks/helms-console-ui.md` | Path match | `**/*.css`, `site/src/**`, `src/**` — Helms design system (@ryanhelms/tokens + @ryanhelms/ui) and accessibility floor |
 | `.rules/hub/plugin-rulebook-hub/stacks/plugin-authoring.md` | Path match | `.claude-plugin/**`, `.codex-plugin/**`, `.antigravity-plugin/**`, `skills/**`, `vendor.json`, `scripts/**` — Multi-harness plugin structure, manifest parity, and strict validation rules |
-| `.rules/hub/plugin-rulebook-hub/stacks/react-vite-plugin-site.md` | Path match | `site/**`, `src/**`, `index.html`, `vite.config.*`, `.npmrc`, `package.json` — React + Vite + TypeScript plugin website structure, @ryanhelms packages, and version contract |
-| `.rules/hub/plugin-rulebook-hub/workflows/cloudflare-static-deploy.md` | Path match | `**/wrangler.jsonc`, `.github/workflows/**` — Cloudflare Workers Static Assets configuration and CI deployment rules |
+| `.rules/hub/plugin-rulebook-hub/stacks/react-vite-plugin-site.md` | Path match | `site/**`, `src/**`, `index.html`, `vite.config.*`, `.npmrc`, `package.json`, `**/deploy.config.json` — React + Vite + TypeScript plugin website structure, @ryanhelms packages, local deploy config, and version contract |
+| `.rules/hub/plugin-rulebook-hub/workflows/cloudflare-static-deploy.md` | Path match | `**/wrangler.jsonc`, `**/deploy.config.json`, `.github/workflows/**` — Self-contained local Cloudflare Workers Static Assets deployment and pre-deploy config validation |
 | `.rules/hub/plugin-rulebook-hub/workflows/marketplace-vendoring.md` | Topic match | How plugins vendor into ryanhelms/marketplace via shared GitHub workflows |
 | `.rules/hub/plugin-rulebook-hub/workflows/release-and-versioning.md` | Topic match | How to bump plugin and website versions in lockstep and release cleanly |

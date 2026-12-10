@@ -6,6 +6,7 @@ import test from 'node:test';
 import { addSite, initPlugin } from '../lib/scaffold.mjs';
 import { bumpVersion, computeNextVersion, readVersionState } from '../lib/version.mjs';
 import { auditPlugin, deployPlan } from '../lib/audit.mjs';
+import { configureRepoDeploy, validateRepoDeploy } from '../lib/deploy.mjs';
 import { handleJsonRpcMessage } from '../lib/mcp.mjs';
 
 function makeTmpDir(prefix) {
@@ -19,7 +20,7 @@ test('computeNextVersion handles patch, minor, major, and explicit semver', () =
   assert.equal(computeNextVersion('0.1.0', '2.5.3'), '2.5.3');
 });
 
-test('initPlugin scaffolds multi-harness manifests, site/, workflows, and rulebook config', () => {
+test('initPlugin scaffolds multi-harness manifests, self-contained local deploy workflows, site/, and rulebook config', () => {
   const dir = makeTmpDir('plugin-forge-init-');
   try {
     const res = initPlugin({
@@ -36,20 +37,59 @@ test('initPlugin scaffolds multi-harness manifests, site/, workflows, and rulebo
     assert.ok(fs.existsSync(path.join(dir, '.codex-plugin', 'plugin.json')));
     assert.ok(fs.existsSync(path.join(dir, '.antigravity-plugin', 'plugin.json')));
     assert.ok(fs.existsSync(path.join(dir, 'vendor.json')));
+    assert.ok(fs.existsSync(path.join(dir, 'site', 'deploy.config.json')));
     assert.ok(fs.existsSync(path.join(dir, 'site', 'plugin.site.json')));
     assert.ok(fs.existsSync(path.join(dir, 'site', 'wrangler.jsonc')));
     assert.ok(fs.existsSync(path.join(dir, 'site', '.npmrc')));
-    assert.ok(fs.existsSync(path.join(dir, '.github', 'workflows', 'release.yml')));
+    assert.ok(fs.existsSync(path.join(dir, '.github', 'workflows', 'deploy-site.yml')));
     assert.ok(fs.existsSync(path.join(dir, '.github', 'workflows', 'sync-ryanhelms-deps.yml')));
+    assert.ok(fs.existsSync(path.join(dir, '.github', 'workflows', 'vendor.yml')));
     assert.ok(fs.existsSync(path.join(dir, '.rules', 'config.json')));
+
+    const deployWf = fs.readFileSync(path.join(dir, '.github', 'workflows', 'deploy-site.yml'), 'utf8');
+    assert.ok(!deployWf.includes('ryanhelms/marketplace/.github/workflows/deploy-site.yml'));
+    assert.ok(deployWf.includes('validate-deploy-config.mjs'));
 
     const wrangler = fs.readFileSync(path.join(dir, 'site', 'wrangler.jsonc'), 'utf8');
     assert.ok(wrangler.includes('demo-tool.helms.ai'));
     assert.ok(!/"account_id"\s*:/.test(wrangler));
 
+    const val = validateRepoDeploy({ repoDir: dir, skipRulebook: false });
+    assert.equal(val.ok, true, `Unexpected deploy validation errors: ${val.errors.join('; ')}`);
+    assert.equal(val.needsUserAction, false);
+
     const audit = auditPlugin({ repoDir: dir, runValidate: false });
     assert.equal(audit.ok, true, `Unexpected audit errors: ${audit.errors.join('; ')}`);
     assert.equal(audit.hasSite, true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('validateRepoDeploy rejects unconfigured templated site until configureRepoDeploy runs', () => {
+  const dir = makeTmpDir('plugin-forge-cfg-');
+  try {
+    // Simulate a fresh clone of plugin-site-template with templated placeholders
+    fs.cpSync(path.resolve('templates/site'), dir, { recursive: true });
+
+    const before = validateRepoDeploy({ repoDir: dir, skipRulebook: true });
+    assert.equal(before.ok, false);
+    assert.equal(before.needsConfiguration, true);
+    assert.equal(before.needsUserAction, true);
+
+    const configured = configureRepoDeploy({
+      repoDir: dir,
+      pluginName: 'fresh-site',
+      repository: 'https://github.com/ryanhelms/fresh-site',
+      customDomain: 'fresh-site.helms.ai',
+    });
+    assert.equal(configured.ok, true);
+    assert.equal(configured.config.configured, true);
+
+    const after = validateRepoDeploy({ repoDir: dir, skipRulebook: true });
+    assert.equal(after.ok, true, `Errors after configure: ${after.errors.join('; ')}`);
+    assert.equal(after.needsConfiguration, false);
+    assert.equal(after.needsUserAction, false);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
@@ -91,18 +131,18 @@ test('auditPlugin flags version drift and hardcoded Cloudflare account_id', () =
     fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2));
 
     const wranglerPath = path.join(dir, 'site', 'wrangler.jsonc');
-    fs.writeFileSync(wranglerPath, '{"name":"bad","account_id":"12345"}\n');
+    fs.writeFileSync(wranglerPath, '{"name":"bad","account_id":"12345","assets":{"directory":"./dist"}}\n');
 
     const audit = auditPlugin({ repoDir: dir, runValidate: false });
     assert.equal(audit.ok, false);
     assert.ok(audit.errors.some((e) => e.includes('Manifest versions disagree')));
-    assert.ok(audit.errors.some((e) => e.includes('hardcodes account_id')));
+    assert.ok(audit.errors.some((e) => e.includes('hardcode account_id')));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('addSite discovers existing skills and MCP server into plugin.site.json', () => {
+test('addSite discovers existing skills and MCP server into plugin.site.json and validates cleanly', () => {
   const dir = makeTmpDir('plugin-forge-site-');
   try {
     initPlugin({ targetDir: dir, name: 'existing-demo', withSite: false, withRulebook: false });
@@ -112,17 +152,23 @@ test('addSite discovers existing skills and MCP server into plugin.site.json', (
     const siteCfg = JSON.parse(fs.readFileSync(path.join(dir, 'site', 'plugin.site.json'), 'utf8'));
     assert.ok(siteCfg.capabilities.some((c) => c.kind === 'skill' && c.name === 'existing-demo'));
     assert.ok(siteCfg.capabilities.some((c) => c.kind === 'mcp' && c.name === 'existing-demo'));
+
+    const val = validateRepoDeploy({ repoDir: dir, skipRulebook: true });
+    assert.equal(val.ok, true);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('MCP JSON-RPC handler supports initialize, tools/list, and forge_deploy_plan', () => {
+test('MCP JSON-RPC handler supports initialize, 9 tools, and forge_deploy_plan', () => {
   const initRes = handleJsonRpcMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
   assert.equal(initRes.result.serverInfo.name, 'plugin-forge');
 
   const listRes = handleJsonRpcMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  assert.equal(listRes.result.tools.length, 7);
+  assert.equal(listRes.result.tools.length, 9);
+  const names = new Set(listRes.result.tools.map((t) => t.name));
+  assert.ok(names.has('forge_configure_deploy'));
+  assert.ok(names.has('forge_validate_deploy'));
 
   const plan = deployPlan({ repoDir: process.cwd() });
   assert.equal(plan.plugin, 'plugin-forge');

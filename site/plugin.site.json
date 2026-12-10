@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "headline": "Plugin Forge for agent harnesses",
   "summary": "End-to-end plugin development and deployment toolkit for ryanhelms/marketplace: scaffold multi-harness plug...",
   "marketplace": "ryanhelms/marketplace",
@@ -38,22 +38,22 @@
     {
       "kind": "skill",
       "name": "forge-new",
-      "summary": "Scaffold a new multi-harness marketplace plugin repository (Claude Code, Codex, Antigravity) with vendor.json,"
+      "summary": "Scaffold a new multi-harness marketplace plugin repository (Claude Code, Codex, Antigravity) with self-contain"
     },
     {
       "kind": "skill",
       "name": "forge-release",
-      "summary": "Bump a plugin and its companion Cloudflare website version in lockstep, run pre-release validation and audit c"
+      "summary": "Autonomously configure or validate local deployment settings, bump plugin and website versions in lockstep, ru"
     },
     {
       "kind": "skill",
       "name": "forge-rules",
-      "summary": "Synchronize shared development, git branching, Helms UI, and Cloudflare deploy rules from ryanhelms/plugin-rul"
+      "summary": "Synchronize shared development, git branching, Helms UI, and local Cloudflare deploy rules from ryanhelms/plug"
     },
     {
       "kind": "skill",
       "name": "forge-site",
-      "summary": "Add, customize, preview, or configure a versioned React+Vite Cloudflare Workers Static Assets website (site/) "
+      "summary": "Add, auto-configure, validate, or preview a self-contained, versioned React+Vite Cloudflare Workers Static Ass"
     },
     {
       "kind": "mcp",
@@ -76,6 +76,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.2.0",
+      "date": "2026-12-10",
+      "summary": "Move all GitHub deployment workflows and config locally into the template; add autonomous forge_configure_deploy and forge_validate_deploy tools."
+    },
     {
       "version": "0.1.0",
       "date": "2026-12-10",
