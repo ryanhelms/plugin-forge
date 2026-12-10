@@ -45,6 +45,9 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
     assert.ok(fs.existsSync(path.join(dir, '.github', 'workflows', 'sync-ryanhelms-deps.yml')));
     assert.ok(fs.existsSync(path.join(dir, '.github', 'workflows', 'vendor.yml')));
     assert.ok(fs.existsSync(path.join(dir, '.rules', 'config.json')));
+    assert.ok(fs.existsSync(path.join(dir, 'docs', 'index.md')));
+    assert.ok(fs.existsSync(path.join(dir, 'docs', 'log.md')));
+    assert.ok(fs.existsSync(path.join(dir, 'docs', 'getting-started', 'overview.md')));
 
     const deployWf = fs.readFileSync(path.join(dir, '.github', 'workflows', 'deploy-site.yml'), 'utf8');
     assert.ok(!deployWf.includes('ryanhelms/marketplace/.github/workflows/deploy-site.yml'));
@@ -173,16 +176,18 @@ test('addSite discovers existing skills and MCP server into plugin.site.json and
   }
 });
 
-test('MCP JSON-RPC handler supports initialize, 10 tools, and forge_deploy_plan', () => {
+test('MCP JSON-RPC handler supports initialize, 12 tools, and forge_deploy_plan', () => {
   const initRes = handleJsonRpcMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
   assert.equal(initRes.result.serverInfo.name, 'plugin-forge');
 
   const listRes = handleJsonRpcMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  assert.equal(listRes.result.tools.length, 10);
+  assert.equal(listRes.result.tools.length, 12);
   const names = new Set(listRes.result.tools.map((t) => t.name));
   assert.ok(names.has('forge_configure_deploy'));
   assert.ok(names.has('forge_validate_deploy'));
   assert.ok(names.has('forge_setup_github'));
+  assert.ok(names.has('forge_init_docs'));
+  assert.ok(names.has('forge_check_docs'));
 
   const plan = deployPlan({ repoDir: process.cwd() });
   assert.equal(plan.plugin, 'plugin-forge');
