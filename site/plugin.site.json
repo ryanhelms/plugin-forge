@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "headline": "Plugin Forge for agent harnesses",
   "summary": "End-to-end plugin development and deployment toolkit for ryanhelms/marketplace: scaffold multi-harness plug...",
   "marketplace": "ryanhelms/marketplace",
@@ -76,6 +76,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.3.0",
+      "date": "2026-12-10",
+      "summary": "Add encrypted plugin-deploy-vault secret provisioning (forge_setup_github), Dependabot secret checks, @ryanhelms/* package visibility diagnostics, and automatic .gitignore/package.json site wiring."
+    },
     {
       "version": "0.2.1",
       "date": "2026-12-10",

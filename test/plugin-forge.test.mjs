@@ -6,7 +6,7 @@ import test from 'node:test';
 import { addSite, initPlugin } from '../lib/scaffold.mjs';
 import { bumpVersion, computeNextVersion, readVersionState } from '../lib/version.mjs';
 import { auditPlugin, deployPlan } from '../lib/audit.mjs';
-import { configureRepoDeploy, validateRepoDeploy } from '../lib/deploy.mjs';
+import { configureRepoDeploy, setupRepoGithub, validateRepoDeploy } from '../lib/deploy.mjs';
 import { handleJsonRpcMessage } from '../lib/mcp.mjs';
 
 function makeTmpDir(prefix) {
@@ -155,20 +155,34 @@ test('addSite discovers existing skills and MCP server into plugin.site.json and
 
     const val = validateRepoDeploy({ repoDir: dir, skipRulebook: true });
     assert.equal(val.ok, true);
+
+    const gi = fs.readFileSync(path.join(dir, '.gitignore'), 'utf8');
+    assert.ok(gi.includes('site/node_modules/'));
+    assert.ok(gi.includes('site/.hallmark/'));
+
+    const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+    assert.ok(pkg.scripts['setup:github']);
+    assert.ok(pkg.scripts['validate:deploy']);
+
+    const ghPlan = setupRepoGithub({ repoDir: dir, dryRun: true, env: {} });
+    assert.equal(ghPlan.ok, true);
+    assert.equal(ghPlan.mode, 'dispatch');
+    assert.equal(ghPlan.vault.repository, 'ryanhelms/plugin-deploy-vault');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('MCP JSON-RPC handler supports initialize, 9 tools, and forge_deploy_plan', () => {
+test('MCP JSON-RPC handler supports initialize, 10 tools, and forge_deploy_plan', () => {
   const initRes = handleJsonRpcMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
   assert.equal(initRes.result.serverInfo.name, 'plugin-forge');
 
   const listRes = handleJsonRpcMessage({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
-  assert.equal(listRes.result.tools.length, 9);
+  assert.equal(listRes.result.tools.length, 10);
   const names = new Set(listRes.result.tools.map((t) => t.name));
   assert.ok(names.has('forge_configure_deploy'));
   assert.ok(names.has('forge_validate_deploy'));
+  assert.ok(names.has('forge_setup_github'));
 
   const plan = deployPlan({ repoDir: process.cwd() });
   assert.equal(plan.plugin, 'plugin-forge');
