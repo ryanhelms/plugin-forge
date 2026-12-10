@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "headline": "Plugin Forge for agent harnesses",
   "summary": "End-to-end plugin development and deployment toolkit for ryanhelms/marketplace: scaffold multi-harness plug...",
   "marketplace": "ryanhelms/marketplace",
@@ -76,6 +76,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.2.1",
+      "date": "2026-12-10",
+      "summary": "Fix YAML formatting in generated local sync-ryanhelms-deps.yml workflow."
+    },
     {
       "version": "0.2.0",
       "date": "2026-12-10",
