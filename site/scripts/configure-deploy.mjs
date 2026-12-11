@@ -347,6 +347,16 @@ jobs:
 `;
 }
 
+const IGNORED_MAJOR_TOOLCHAIN_DEPS = [
+  'vite',
+  '@vitejs/plugin-react',
+  'vitest',
+  'typescript',
+  'jsdom',
+  '@testing-library/jest-dom',
+  '@types/node',
+];
+
 export function renderDependabotConfig({ sitePath = '.', hasRootPackageJson = true } = {}) {
   const siteRel = sitePath === '.' ? '.' : sitePath.replace(/^\/+|\/+$/g, '');
   const dirs = [];
@@ -356,6 +366,11 @@ export function renderDependabotConfig({ sitePath = '.', hasRootPackageJson = tr
     if (hasRootPackageJson) dirs.push('/');
     dirs.push(`/${siteRel}`);
   }
+  const ignoreBlock = IGNORED_MAJOR_TOOLCHAIN_DEPS.map(
+    (dep) => `      - dependency-name: "${dep}"
+        update-types:
+          - "version-update:semver-major"`,
+  ).join('\n');
   const blocks = dirs
     .map(
       (dir) => `  - package-ecosystem: npm
@@ -363,11 +378,19 @@ export function renderDependabotConfig({ sitePath = '.', hasRootPackageJson = tr
     registries:
       - github-packages
     schedule:
-      interval: daily
+      interval: weekly
+    open-pull-requests-limit: 3
     groups:
       ryanhelms-packages:
         patterns:
           - "@ryanhelms/*"
+      dev-toolchain:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+${ignoreBlock}
     commit-message:
       prefix: "chore(deps)"`,
     )

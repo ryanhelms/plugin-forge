@@ -7,7 +7,7 @@ import { addSite, initPlugin } from '../lib/scaffold.mjs';
 import { bumpVersion, computeNextVersion, readVersionState } from '../lib/version.mjs';
 import { auditPlugin, deployPlan } from '../lib/audit.mjs';
 import { syncRules } from '../lib/sync.mjs';
-import { configureRepoDeploy, renderLocalSyncDepsWorkflow, setupRepoGithub, validateRepoDeploy } from '../lib/deploy.mjs';
+import { configureRepoDeploy, renderDependabotConfig, renderLocalSyncDepsWorkflow, setupRepoGithub, validateRepoDeploy } from '../lib/deploy.mjs';
 import { handleJsonRpcMessage } from '../lib/mcp.mjs';
 
 function makeTmpDir(prefix) {
@@ -284,4 +284,30 @@ test('renderLocalSyncDepsWorkflow defaults to direct commitMode with App token m
   for (const line of wf.split('\n').filter((l) => /^\s*if:/.test(l))) {
     assert.ok(!/secrets\./.test(line), `Unexpected secrets.* reference in if: ${line}`);
   }
+});
+
+test('renderDependabotConfig uses weekly schedule, PR limit 3, grouped dev-toolchain, and ignores noisy major bumps', () => {
+  const cfg = renderDependabotConfig({ sitePath: 'site', hasRootPackageJson: true });
+  assert.ok(cfg.includes('directory: /'));
+  assert.ok(cfg.includes('directory: /site'));
+  assert.ok(cfg.includes('interval: weekly'));
+  assert.ok(cfg.includes('open-pull-requests-limit: 3'));
+  assert.ok(cfg.includes('ryanhelms-packages:'));
+  assert.ok(cfg.includes('dev-toolchain:'));
+  assert.ok(cfg.includes('dependency-type: "development"'));
+  assert.ok(cfg.includes('- "minor"'));
+  assert.ok(cfg.includes('- "patch"'));
+  for (const dep of [
+    'vite',
+    '@vitejs/plugin-react',
+    'vitest',
+    'typescript',
+    'jsdom',
+    '@testing-library/jest-dom',
+    '@types/node',
+  ]) {
+    assert.ok(cfg.includes(`- dependency-name: "${dep}"`), `Missing ignore rule for ${dep}`);
+  }
+  assert.ok(cfg.includes('- "version-update:semver-major"'));
+  assert.ok(!cfg.includes('interval: daily'));
 });
