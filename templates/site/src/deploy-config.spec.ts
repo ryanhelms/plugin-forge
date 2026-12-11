@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { configureDeploy } from '../scripts/configure-deploy.mjs';
+import { configureDeploy, renderLocalSyncDepsWorkflow } from '../scripts/configure-deploy.mjs';
 import { setupGithubDeploy } from '../scripts/setup-github-deploy.mjs';
 import { parseDependabotSecretRefs, validateDeployConfig } from '../scripts/validate-deploy-config.mjs';
 
@@ -142,6 +142,21 @@ describe('Local deployment configuration and validation', () => {
       expect(v2.warnings.some((w) => /legacy v1\/v2/i.test(w))).toBe(true);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('renders sync-ryanhelms-deps workflow with direct commitMode default, App token minting, and verify PR fallback', () => {
+    const wf = renderLocalSyncDepsWorkflow();
+    expect(wf).toContain('COMMIT_MODE: "direct"');
+    expect(wf).toContain("HAS_APP_KEY: ${{ secrets.APP_PRIVATE_KEY != '' }}");
+    expect(wf).toContain('uses: actions/create-github-app-token@v3');
+    expect(wf).toContain('client-id: Iv23li2Mun2CoUeFOX45');
+    expect(wf).toContain('continue-on-error: true');
+    expect(wf).toContain("steps.verify.outcome == 'success'");
+    expect(wf).toContain("steps.verify.outcome != 'success'");
+    const ifLines = wf.split('\n').filter((l) => /^\s*if:/.test(l));
+    for (const line of ifLines) {
+      expect(line).not.toMatch(/secrets\./);
     }
   });
 });

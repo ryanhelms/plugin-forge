@@ -219,7 +219,7 @@ jobs:
 export function renderLocalSyncDepsWorkflow({
   sitePath = '.',
   dirs = ['.'],
-  commitMode = 'pr',
+  commitMode = 'direct',
 } = {}) {
   const siteRel = sitePath === '.' ? '.' : sitePath.replace(/^\/+|\/+$/g, '');
   const scriptPath = siteRel === '.' ? 'scripts/sync-ryanhelms-deps.mjs' : `${siteRel}/scripts/sync-ryanhelms-deps.mjs`;
@@ -251,13 +251,22 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NODE_AUTH_TOKEN: \${{ secrets.PACKAGES_READ_TOKEN || github.token }}
-      GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+      HAS_APP_KEY: \${{ secrets.APP_PRIVATE_KEY != '' }}
       SYNC_DIRS: "${dirsCsv}"
       COMMIT_MODE: "${commitMode}"
     steps:
+      - name: Mint short-lived GitHub App token
+        id: app
+        if: env.HAS_APP_KEY == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: Iv23li2Mun2CoUeFOX45
+          private-key: \${{ secrets.APP_PRIVATE_KEY }}
+
       - uses: actions/checkout@v7
         with:
           ref: main
+          token: \${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
 
       - uses: actions/setup-node@v7
         with:
@@ -272,7 +281,9 @@ jobs:
           }
 
       - name: Refresh lockfiles and verify builds
+        id: verify
         if: steps.check.outputs.updated == 'true'
+        continue-on-error: true
         env:
           TOUCHED_DIRS: \${{ steps.check.outputs.dirs }}
         run: |
@@ -281,17 +292,17 @@ jobs:
             [ -f "$dir/package.json" ] || continue
             echo "::group::install & verify $dir"
             (
-              cd "$dir"
-              npm install --no-audit --no-fund
-              npm run typecheck --if-present
-              npm test --if-present
+              cd "$dir" &&
+              npm install --no-audit --no-fund &&
+              npm run typecheck --if-present &&
+              npm test --if-present &&
               npm run build --if-present
-            )
+            ) || exit 1
             echo "::endgroup::"
           done
 
       - name: Commit directly to main
-        if: steps.check.outputs.updated == 'true' && env.COMMIT_MODE == 'direct'
+        if: steps.check.outputs.updated == 'true' && env.COMMIT_MODE == 'direct' && steps.verify.outcome == 'success'
         env:
           SUMMARY: \${{ steps.check.outputs.summary }}
         run: |
@@ -303,9 +314,11 @@ jobs:
           git push origin HEAD:main
 
       - name: Open or update pull request
-        if: steps.check.outputs.updated == 'true' && env.COMMIT_MODE != 'direct'
+        if: steps.check.outputs.updated == 'true' && (env.COMMIT_MODE != 'direct' || steps.verify.outcome != 'success')
         env:
+          GH_TOKEN: \${{ steps.app.outputs.token || secrets.GITHUB_TOKEN }}
           SUMMARY: \${{ steps.check.outputs.summary }}
+          VERIFY_OUTCOME: \${{ steps.verify.outcome }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -315,14 +328,21 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore(deps): sync @ryanhelms packages" -m "$SUMMARY"
           git push --force-with-lease origin "$BRANCH"
+          if [ "$VERIFY_OUTCOME" != "success" ]; then
+            REASON="Verification failed (verify outcome: \${VERIFY_OUTCOME}); opened PR instead of committing directly to main."
+          else
+            REASON="Opened PR for review (COMMIT_MODE=\${COMMIT_MODE})."
+          fi
+          BODY=$(printf "Automatically updates @ryanhelms/* packages to their latest GitHub Packages versions: %s\\n\\n%s" "$SUMMARY" "$REASON")
           if ! gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -qx '0'; then
+            gh pr edit "$BRANCH" --body "$BODY"
             echo "Existing open PR updated on $BRANCH."
           else
             gh pr create \\
               --base main \\
               --head "$BRANCH" \\
               --title "chore(deps): sync @ryanhelms packages" \\
-              --body "Automatically updates @ryanhelms/* packages to their latest GitHub Packages versions: \${SUMMARY}"
+              --body "$BODY"
           fi
 `;
 }

@@ -7,7 +7,7 @@ import { addSite, initPlugin } from '../lib/scaffold.mjs';
 import { bumpVersion, computeNextVersion, readVersionState } from '../lib/version.mjs';
 import { auditPlugin, deployPlan } from '../lib/audit.mjs';
 import { syncRules } from '../lib/sync.mjs';
-import { configureRepoDeploy, setupRepoGithub, validateRepoDeploy } from '../lib/deploy.mjs';
+import { configureRepoDeploy, renderLocalSyncDepsWorkflow, setupRepoGithub, validateRepoDeploy } from '../lib/deploy.mjs';
 import { handleJsonRpcMessage } from '../lib/mcp.mjs';
 
 function makeTmpDir(prefix) {
@@ -268,5 +268,20 @@ test('auditPlugin accepts multi-hub Rulebook v3 config cleanly and warns on lega
     }
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('renderLocalSyncDepsWorkflow defaults to direct commitMode with App token minting and verify PR fallback', () => {
+  const wf = renderLocalSyncDepsWorkflow({ sitePath: 'site', dirs: ['site'] });
+  assert.ok(wf.includes('COMMIT_MODE: "direct"'));
+  assert.ok(wf.includes("HAS_APP_KEY: ${{ secrets.APP_PRIVATE_KEY != '' }}"));
+  assert.ok(wf.includes('uses: actions/create-github-app-token@v3'));
+  assert.ok(wf.includes('client-id: Iv23li2Mun2CoUeFOX45'));
+  assert.ok(wf.includes('continue-on-error: true'));
+  assert.ok(wf.includes("steps.verify.outcome == 'success'"));
+  assert.ok(wf.includes("steps.verify.outcome != 'success'"));
+  assert.ok(!wf.includes('ryanhelms/marketplace-source'));
+  for (const line of wf.split('\n').filter((l) => /^\s*if:/.test(l))) {
+    assert.ok(!/secrets\./.test(line), `Unexpected secrets.* reference in if: ${line}`);
   }
 });
