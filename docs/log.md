@@ -1,5 +1,13 @@
 # Documentation Log
 
+## 2026-12-11
+
+- Released `plugin-forge@0.5.0` with Harness SPI v0.2 decoupling:
+  - Replaced the 4 hardcoded `rulebook.mjs` paths and direct spawns in `lib/scaffold.mjs` and `lib/sync.mjs` with a zero-dependency `rulebook-engine@0.1` SPI consumer (`status`, `sync`, `effective-rules`, `subscribe`) and clean `PATH`/`npx --no-install` fallback when zero providers exist.
+  - Added `secret-provider@0.1` SPI consumption (`health`, `provision`, `resolve-env`) in `lib/deploy.mjs`, `lib/audit.mjs`, and `lib/sync.mjs` (fail-closed when a provider is unhealthy, falling back to local vault defaults when zero providers exist).
+  - Registered `plugin-forge` as a `plugin-lifecycle@0.1` provider via `capabilities.json`, `scripts/spi-plugin-lifecycle.mjs`, and guarded registration in `lib/spi-port.mjs` (supporting `audit`, `scaffold`, `validate-deploy`, `configure-deploy`, `bump-version`, `vendor`, and `spi.ping`) plus `plugin-forge spi <register|unregister|status|explain>` CLI subcommands.
+  - Added unit tests in `test/spi-port.test.mjs` covering zero-provider fallback, swapped mock providers, isolation guards, and the `plugin-lifecycle@0.1` TCK.
+
 ## 2026-12-10
 
 - Released `plugin-forge@0.4.1` for Rulebook `0.3.0` (config v3 `hubs[]` / lockfile v2): updated `forge-rules` and `forge-audit` skills, `lib/scaffold.mjs` fallback config (v3 `hubs[]`), `lib/audit.mjs` multi-hub & legacy v1/v2 detection, `lib/sync.mjs` / `forge_sync_rules` (`--migrate` / `migrate: true` upgrade helper), mirrored `validate-deploy-config.mjs` into `templates/site/` and `site/`, updated OKF docs, and migrated `plugin-forge`'s own `.rules/` to v3.

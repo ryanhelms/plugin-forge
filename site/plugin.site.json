@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "headline": "Ship multi-harness plugins, OKF docs, and Cloudflare sites",
   "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, encrypted vault secrets, and synced plugin-site-rulebook-hub rules.",
   "marketplace": "ryanhelms/marketplace",
@@ -76,6 +76,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.5.0",
+      "date": "2026-12-11",
+      "summary": "Adopt Harness SPI v0.2: consume rulebook-engine@0.1 (removing hardcoded rulebook.mjs paths) and secret-provider@0.1, register plugin-forge as plugin-lifecycle@0.1 provider with capabilities.json, and add zero-provider fallback and swapped-provider TCK tests."
+    },
     {
       "version": "0.4.1",
       "date": "2026-12-11",

@@ -5,8 +5,8 @@ description: Overview of the five shipped Plugin Forge skills, zero-dependency l
 status: stable
 tags: [architecture, skills, modules, versioning, vendoring]
 generated:
-  by: plugin-forge/0.4.1
-  at: "2026-12-10T23:55:00Z"
+  by: plugin-forge/0.5.0
+  at: "2026-12-11T13:55:00Z"
 stale_after: "2027-06-10T00:00:00Z"
 ---
 
@@ -28,24 +28,27 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 
 ## Runtime Module Map (`lib/` & `scripts/`)
 
-- **`scripts/plugin-forge.mjs`:** Unified CLI argument parser and `mcp` subcommand entrypoint.
+- **`scripts/plugin-forge.mjs`:** Unified CLI argument parser (`init`, `add-site`, `configure-deploy`, `validate-deploy`, `setup-github`, `bump`, `audit`, `sync-rules`, `sync-deps`, `init-docs`, `check-docs`, `deploy-plan`, `spi`, `mcp`).
+- **`scripts/spi-plugin-lifecycle.mjs`:** Harness SPI v0.2 `exec` wire handler providing `plugin-lifecycle@0.1` (`audit`, `validate-deploy`, `scaffold`, `configure-deploy`, `bump-version`, `vendor`, `spi.ping`).
+- **`lib/spi-port.mjs` & `lib/spi-port.d.mts`:** Zero-dependency Harness SPI v0.2 IoC consumer (`rulebook-engine@0.1`, `secret-provider@0.1`) and guarded `plugin-lifecycle@0.1` provider registration.
 - **`lib/mcp.mjs`:** Zero-dependency JSON-RPC 2.0 stdio server implementing `initialize`, `ping`, `tools/list`, and `tools/call` across all 12 tools.
-- **`lib/scaffold.mjs`:** `initPlugin`, `addSite`, `wireRulebook`, and `locateRulebookCli`. Defaults to `DEFAULT_RULEBOOK_HUB = "plugin-site-rulebook-hub"`, copies `templates/site/` into `site/`, installs executable `.githooks/pre-commit` at the repo root (and activates `core.hooksPath` inside Git repos), and wires root `.gitignore`, `package.json` scripts, and workflows.
-- **`lib/deploy.mjs`:** Wraps `templates/site/scripts/{configure-deploy,validate-deploy-config,setup-github-deploy}.mjs` so standalone site repos and plugin repos with `site/` share one exact validation and vault-provisioning contract.
+- **`lib/scaffold.mjs`:** `initPlugin`, `addSite`, `wireRulebook` (via `rulebook-engine@0.1` SPI with `PATH`/`npx` and portable v3 fallback). Defaults to `DEFAULT_RULEBOOK_HUB = "plugin-site-rulebook-hub"`, copies `templates/site/` into `site/`, installs executable `.githooks/pre-commit` at the repo root (and activates `core.hooksPath` inside Git repos), and wires root `.gitignore`, `package.json` scripts, and workflows.
+- **`lib/deploy.mjs`:** Consults `secret-provider@0.1` (`health`, `provision`, `resolve-env`) before falling back to `templates/site/scripts/{configure-deploy,validate-deploy-config,setup-github-deploy}.mjs` so standalone site repos and plugin repos with `site/` share one validation and provisioning contract.
 - **`lib/docs.mjs`:** `initDocs` (scaffolds OKF 0.2 `docs/`) and `checkDocs` (delegates to `@ryanhelms/docs/check` when installed, with a deterministic stdlib fallback).
 - **`lib/version.mjs`:** Lockstep SemVer reader/bumper across `MANIFEST_PATHS`:
   1. `.claude-plugin/plugin.json`
   2. `.codex-plugin/plugin.json`
   3. `.antigravity-plugin/plugin.json`
-  4. `package.json`
-  5. `site/package.json`
-  6. `site/plugin.site.json`
-- **`lib/audit.mjs`:** `auditPlugin` and `deployPlan` combining version parity, `vendor.json` checks, README install checks, rulebook sync, deploy validation, and optional staged `claude plugin validate --strict`.
-- **`lib/sync.mjs`:** `syncRules` (via local `rulebook` CLI or embedded `.rules/sync.mjs`, supporting Rulebook v3 multi-hub sync and `--migrate` upgrades from v1/v2) and `syncDeps` (queries GitHub Packages for `@ryanhelms/*` updates).
+  4. `capabilities.json`
+  5. `package.json`
+  6. `site/package.json`
+  7. `site/plugin.site.json`
+- **`lib/audit.mjs`:** `auditPlugin` and `deployPlan` combining version parity, `vendor.json` checks, README install checks, `rulebook-engine@0.1` & `secret-provider@0.1` SPI diagnostics, deploy validation, and optional staged `claude plugin validate --strict`.
+- **`lib/sync.mjs`:** `syncRules` (via `rulebook-engine@0.1` SPI, `PATH`/`npx` fallback, or embedded `.rules/sync.mjs`), `syncDeps` (consulting `secret-provider@0.1` before querying GitHub Packages for `@ryanhelms/*`), and `vendorPlugin`.
 
 ## Bundled Template & `vendor.json` Boundary
 
-`vendor.json` defines the exact runtime subset vendored into `ryanhelms/marketplace` (`plugins/plugin-forge/`): `.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`, `.mcp.json`, `mcp_config.json`, `lib`, `scripts`, `skills`, `templates`, `package.json`, `README.md`, and `LICENSE`. Development-only directories (`test/`, `site/`, `docs/`, `.rules/`, `.githooks/`) stay in the source repo and are excluded from the marketplace copy.
+`vendor.json` defines the exact runtime subset vendored into `ryanhelms/marketplace` (`plugins/plugin-forge/`): `.claude-plugin`, `.codex-plugin`, `.antigravity-plugin`, `.mcp.json`, `mcp_config.json`, `capabilities.json`, `lib`, `scripts`, `skills`, `templates`, `package.json`, `README.md`, and `LICENSE`. Development-only directories (`test/`, `site/`, `docs/`, `.rules/`, `.githooks/`) stay in the source repo and are excluded from the marketplace copy.
 
 ## Related Documentation
 

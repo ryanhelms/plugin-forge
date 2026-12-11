@@ -8,6 +8,7 @@
     ".antigravity-plugin",
     ".mcp.json",
     "mcp_config.json",
+    "capabilities.json",
     "lib",
     "scripts",
     "skills",

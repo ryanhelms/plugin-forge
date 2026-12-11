@@ -5,8 +5,8 @@ description: Complete matrix of all 12 Plugin Forge CLI subcommands, flags, and 
 status: stable
 tags: [reference, cli, mcp, tools, flags]
 generated:
-  by: plugin-forge/0.4.1
-  at: "2026-12-10T23:55:00Z"
+  by: plugin-forge/0.5.0
+  at: "2026-12-11T13:55:00Z"
 stale_after: "2027-06-10T00:00:00Z"
 ---
 
@@ -30,6 +30,7 @@ Plugin Forge exposes identical capabilities through its zero-dependency Node.js 
 | `forge_init_docs` | `init-docs [--repo <dir>] [--name <slug>] [--display-name <title>] [--description <text>] [--domain <host>] [--docs-root <path>] [--overwrite] [--dry-run]` | Initialize a canonical OKF 0.2 `docs/` bundle (`index.md`, `log.md`, `getting-started/`) without modifying protected plugin runtime files |
 | `forge_check_docs` | `check-docs [--repo <dir>] [--docs-root <path>]` | Run `@ryanhelms/docs/check` OKF 0.2 conformance and `vendor.json`-aware loose-doc hygiene checks (with zero-dependency fallback before `npm install`) |
 | `forge_deploy_plan` | `deploy-plan [--repo <dir>] [--check-secrets]` | Inspect git branch/working-tree status, audit/validation results, and required secrets to produce an ordered release checklist |
+| — | `spi <register\|unregister\|status\|explain> [--repo <dir>]` | Register, unregister, inspect, or explain `plugin-lifecycle@0.1` provider registration and `rulebook-engine@0.1` / `secret-provider@0.1` SPI resolution |
 
 ## Bundled Site Scripts (`site/scripts/`)
 
