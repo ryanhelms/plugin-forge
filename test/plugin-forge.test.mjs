@@ -6,6 +6,7 @@ import test from 'node:test';
 import { addSite, initPlugin } from '../lib/scaffold.mjs';
 import { bumpVersion, computeNextVersion, readVersionState } from '../lib/version.mjs';
 import { auditPlugin, deployPlan } from '../lib/audit.mjs';
+import { syncRules } from '../lib/sync.mjs';
 import { configureRepoDeploy, setupRepoGithub, validateRepoDeploy } from '../lib/deploy.mjs';
 import { handleJsonRpcMessage } from '../lib/mcp.mjs';
 
@@ -57,7 +58,9 @@ test('initPlugin scaffolds multi-harness manifests, self-contained local deploy 
     assert.ok(fs.existsSync(path.join(dir, 'docs', 'getting-started', 'overview.md')));
 
     const rulesCfg = JSON.parse(fs.readFileSync(path.join(dir, '.rules', 'config.json'), 'utf8'));
-    assert.equal(rulesCfg.hub?.name, 'plugin-site-rulebook-hub');
+    assert.equal(rulesCfg.version, 3);
+    assert.ok(Array.isArray(rulesCfg.hubs));
+    assert.ok(rulesCfg.hubs.some((h) => h.enabled !== false && h.name === 'plugin-site-rulebook-hub'));
     const deployCfg = JSON.parse(fs.readFileSync(path.join(dir, 'site', 'deploy.config.json'), 'utf8'));
     assert.equal(deployCfg.rulebook?.hub, 'plugin-site-rulebook-hub');
 
@@ -206,4 +209,64 @@ test('MCP JSON-RPC handler supports initialize, 12 tools, and forge_deploy_plan'
 
   const plan = deployPlan({ repoDir: process.cwd() });
   assert.equal(plan.plugin, 'plugin-forge');
+});
+
+test('auditPlugin accepts multi-hub Rulebook v3 config cleanly and warns on legacy v2 config', () => {
+  const dir = makeTmpDir('plugin-forge-v3-audit-');
+  try {
+    initPlugin({ targetDir: dir, name: 'multi-hub-demo', withSite: true, withRulebook: false });
+    fs.mkdirSync(path.join(dir, '.rules'), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, '.rules', 'config.json'),
+      JSON.stringify(
+        {
+          version: 3,
+          initialized: true,
+          scope: 'project',
+          harnesses: ['claude', 'codex', 'antigravity'],
+          hubs: [
+            { enabled: true, name: 'org-base-hub', packs: ['base'], include: [], exclude: [] },
+            { enabled: true, name: 'plugin-site-rulebook-hub', packs: ['plugin-full'], include: [], exclude: [] },
+          ],
+        },
+        null,
+        2,
+      ),
+    );
+
+    const v3Audit = auditPlugin({ repoDir: dir, runValidate: false });
+    assert.equal(v3Audit.ok, true, `Unexpected errors: ${v3Audit.errors.join('; ')}`);
+    assert.ok(!v3Audit.warnings.some((w) => /not subscribed|legacy Rulebook/i.test(w)));
+
+    // Downgrade to legacy v2 singular hub format and verify clear migration warning
+    fs.writeFileSync(
+      path.join(dir, '.rules', 'config.json'),
+      JSON.stringify(
+        {
+          version: 2,
+          initialized: true,
+          scope: 'project',
+          harnesses: ['claude', 'codex', 'antigravity'],
+          hub: { enabled: true, name: 'plugin-site-rulebook-hub', packs: ['plugin-full'] },
+        },
+        null,
+        2,
+      ),
+    );
+    const v2Audit = auditPlugin({ repoDir: dir, runValidate: false });
+    assert.equal(v2Audit.ok, true);
+    assert.ok(v2Audit.warnings.some((w) => /legacy Rulebook v1\/v2/i.test(w)));
+
+    // Test syncRules with migrate: true upgrades v2 -> v3 cleanly when local rulebook CLI is available
+    const migrated = syncRules({ repoDir: dir, migrate: true, check: false, fetch: false });
+    if (migrated.migration) {
+      assert.equal(migrated.migration.ok, true);
+      const afterCfg = JSON.parse(fs.readFileSync(path.join(dir, '.rules', 'config.json'), 'utf8'));
+      assert.equal(afterCfg.version, 3);
+      assert.ok(Array.isArray(afterCfg.hubs));
+      assert.equal(afterCfg.hubs[0].name, 'plugin-site-rulebook-hub');
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

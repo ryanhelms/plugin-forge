@@ -1,7 +1,7 @@
 {
   "name": "plugin-forge",
   "displayName": "Plugin Forge",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "headline": "Ship multi-harness plugins, OKF docs, and Cloudflare sites",
   "summary": "Zero-dependency CLI and 12-tool MCP server for scaffolding marketplace plugins, versioned Cloudflare static sites, OKF 0.2 docs, pre-commit docs-sync hooks, encrypted vault secrets, and synced plugin-site-rulebook-hub rules.",
   "marketplace": "ryanhelms/marketplace",
@@ -48,7 +48,7 @@
     {
       "kind": "skill",
       "name": "forge-rules",
-      "summary": "Sync canonical .rules/ projections with ryanhelms/plugin-site-rulebook-hub and update @ryanhelms/* GitHub Packages dependencies."
+      "summary": "Sync canonical .rules/ projections across 1-to-many Rulebook v3 hubs (including plugin-site-rulebook-hub & inherited parents), migrate legacy v1/v2 configs, and update @ryanhelms/* GitHub Packages dependencies."
     },
     {
       "kind": "skill",
@@ -76,6 +76,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.4.1",
+      "date": "2026-12-11",
+      "summary": "Support Rulebook 0.3.0 config v3 (1-to-many hubs[]), hub inheritance, strict locked policy locks, and v1/v2 config migration across forge-rules, forge-audit, forge_sync_rules (--migrate), scaffolding, and site deployment validation."
+    },
     {
       "version": "0.4.0",
       "date": "2026-12-10",

@@ -5,8 +5,8 @@ description: Overview of the five shipped Plugin Forge skills, zero-dependency l
 status: stable
 tags: [architecture, skills, modules, versioning, vendoring]
 generated:
-  by: plugin-forge/0.4.0
-  at: "2026-12-10T22:35:00Z"
+  by: plugin-forge/0.4.1
+  at: "2026-12-10T23:55:00Z"
 stale_after: "2027-06-10T00:00:00Z"
 ---
 
@@ -22,8 +22,8 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
 | :--- | :--- | :--- |
 | `forge-new` | `forge_init_plugin`, `forge_validate_deploy`, `forge_audit`, `forge_setup_github` | Scaffold and fully configure a new multi-harness plugin with `docs/`, `site/`, `.githooks/pre-commit`, and `plugin-site-rulebook-hub` |
 | `forge-site` | `forge_add_site`, `forge_configure_deploy`, `forge_setup_github`, `forge_validate_deploy` | Attach, auto-configure, provision vault secrets for, validate, or preview a Cloudflare static plugin website |
-| `forge-audit` | `forge_audit`, `forge_validate_deploy`, `forge_check_docs`, `forge_setup_github` | Audit manifest parity, `vendor.json` hygiene, `plugin-site-rulebook-hub` alignment, pre-commit hook wiring, OKF 0.2 docs, and strict Claude validation |
-| `forge-rules` | `forge_sync_rules`, `forge_sync_deps`, `forge_validate_deploy` | Keep canonical `.rules/` synced with `ryanhelms/plugin-site-rulebook-hub` and update `@ryanhelms/*` dependencies |
+| `forge-audit` | `forge_audit`, `forge_validate_deploy`, `forge_check_docs`, `forge_setup_github` | Audit manifest parity, `vendor.json` hygiene, Rulebook v3 `hubs[]` alignment, pre-commit hook wiring, OKF 0.2 docs, and strict Claude validation |
+| `forge-rules` | `forge_sync_rules`, `forge_sync_deps`, `forge_validate_deploy` | Keep canonical `.rules/` synced across 1-to-many Rulebook v3 hubs (with v1/v2 migration & strict `locked: true` awareness) and update `@ryanhelms/*` dependencies |
 | `forge-release` | `forge_validate_deploy`, `forge_configure_deploy`, `forge_setup_github`, `forge_bump_version`, `forge_audit`, `forge_deploy_plan` | Execute the autonomous pre-deploy gate, lockstep version bump, build verification, and push to `main` through `.githooks/pre-commit` |
 
 ## Runtime Module Map (`lib/` & `scripts/`)
@@ -41,7 +41,7 @@ All five skills are shipped in `vendor.json` and mounted read-only into this doc
   5. `site/package.json`
   6. `site/plugin.site.json`
 - **`lib/audit.mjs`:** `auditPlugin` and `deployPlan` combining version parity, `vendor.json` checks, README install checks, rulebook sync, deploy validation, and optional staged `claude plugin validate --strict`.
-- **`lib/sync.mjs`:** `syncRules` (via local `rulebook` CLI or embedded `.rules/sync.mjs`) and `syncDeps` (queries GitHub Packages for `@ryanhelms/*` updates).
+- **`lib/sync.mjs`:** `syncRules` (via local `rulebook` CLI or embedded `.rules/sync.mjs`, supporting Rulebook v3 multi-hub sync and `--migrate` upgrades from v1/v2) and `syncDeps` (queries GitHub Packages for `@ryanhelms/*` updates).
 
 ## Bundled Template & `vendor.json` Boundary
 
